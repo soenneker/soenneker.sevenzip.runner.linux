@@ -24,7 +24,6 @@ public sealed class ConsoleHostedService : IHostedService
     private readonly IRunnersManager _runnersManager;
     private readonly IGitHubRepositoriesReleasesUtil _releasesUtil;
     private readonly IDirectoryUtil _directoryUtil;
-    private readonly IFileUtil _fileUtil;
     private readonly ITarXZUtil _tarXzUtil;
 
     private int? _exitCode;
@@ -37,7 +36,6 @@ public sealed class ConsoleHostedService : IHostedService
         _runnersManager = runnersManager;
         _releasesUtil = releasesUtil;
         _directoryUtil = directoryUtil;
-        _fileUtil = fileUtil;
         _tarXzUtil = tarXZUtil;
     }
 
@@ -65,10 +63,7 @@ public sealed class ConsoleHostedService : IHostedService
                     if (asset == null)
                         throw new FileNotFoundException("Could not find asset.");
 
-                    string tarXZPath = Path.Combine(downloadDir, "7zip.tar.xz");
-
-                    await _fileUtil.Copy(Path.Combine(downloadDir, asset), tarXZPath, cancellationToken: cancellationToken);
-
+                    string tarXZPath = Path.Combine(downloadDir, asset);
                     extractionDir = await _directoryUtil.CreateTempDirectory(cancellationToken);
 
                     await _tarXzUtil.DecompressAndExtract(tarXZPath, extractionDir, null, false, cancellationToken);
